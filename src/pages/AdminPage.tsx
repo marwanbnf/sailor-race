@@ -1431,7 +1431,9 @@ export default function AdminPage() {
     firstTrackDetailsComplete &&
     requiredRangesComplete &&
     !sending;
-  const canQuick = !!studentName && !!selectedTeam && selectedTeam !== "blue" && !!quickPts && !sending;
+  // التسجيل السريع: نقاط للحلقة كمجموعة، بدون اختيار طالب.
+  const quickPtsValue = Number.parseInt(quickPts, 10);
+  const canQuick = !!selectedTeam && Number.isFinite(quickPtsValue) && quickPtsValue !== 0 && !sending;
 
   // ── Effects ──────────────────────────────────────────────────────────
   useEffect(() => {
@@ -2077,20 +2079,15 @@ export default function AdminPage() {
   const handleQuick = async () => {
     if (!canQuick) return;
     setSending(true);
-    const pts = parseInt(quickPts, 10);
+    const pts = quickPtsValue;
     const team = classTeams.find((t) => t.id === selectedTeam)!;
+    const teamName = getTeamName(selectedTeam);
     try {
-      wsClient.addPointsToTeam(
-        selectedTeam,
-        pts,
-        studentName.trim(),
-        getTeamName(selectedTeam),
-        team.version,
-      );
-      recordLastAction(team, pts, studentName.trim());
-      showToast(`✅ تمت إضافة ${pts} نقطة`);
-      setSelected("");
-      setStudent("");
+      // النقاط تُضاف لمجموع الحلقة على السيرفر مباشرة ولا تُوزّع على الطلاب.
+      wsClient.addPointsToTeam(selectedTeam, pts, QUICK_TEAM_LABEL, teamName, team.version);
+      recordLastAction(team, pts, QUICK_TEAM_LABEL);
+      showToast(`✅ ${pts > 0 ? "+" : ""}${pts} نقطة لـ ${teamName}`);
+      // نُبقي الحلقة مختارة لإضافة نقاط أخرى بسرعة.
       setQuickPts("");
     } catch (e: any) {
       showToast("❌ " + (e?.message ?? "خطأ"), false);
@@ -3342,8 +3339,8 @@ export default function AdminPage() {
             })}
         </div>
 
-        {/* ── الخطوة ٢: الطالب ── */}
-        {visibleClassTeams
+        {/* ── الخطوة ٢: الطالب (التسجيل العادي فقط) ── */}
+        {!quickMode && visibleClassTeams
           .filter((team) => team.id === selectedTeam)
           .map((team) => (
             <div key={team.id} style={{ marginBottom: 18 }}>
@@ -3516,9 +3513,11 @@ export default function AdminPage() {
                 textAlign: "center",
               }}
             >
-              ⚡ للتجارب فقط
+              ⚡ نقاط للحلقة كاملة، لا تُوزّع على الطلاب
             </div>
-            <label style={{ ...S.label, color: "rgba(245,158,11,0.7)" }}>عدد النقاط</label>
+            <label style={{ ...S.label, color: "rgba(245,158,11,0.7)" }}>
+              عدد النقاط{selectedTeam ? ` — ${getTeamName(selectedTeam)}` : ""}
+            </label>
             <input
               type="number"
               value={quickPts}
@@ -3555,7 +3554,11 @@ export default function AdminPage() {
                   : "none",
               }}
             >
-              {sending ? "⏳ جارٍ..." : `⚡ إضافة ${quickPts || 0} نقطة`}
+              {sending
+                ? "⏳ جارٍ..."
+                : !selectedTeam
+                ? "👆 اختر الحلقة أولاً"
+                : `⚡ إضافة ${quickPts || 0} نقطة للحلقة`}
             </button>
           </div>
         )}
@@ -4658,6 +4661,9 @@ function wirdAmountLabel(w: WirdSuggestion): string {
   if (n === 2) return "وجهان";
   return Number.isInteger(n) && n <= 10 ? `${n} أوجه` : `${n} وجه`;
 }
+
+// اسم يظهر في بطاقة الإعلان على شاشة العرض بدل اسم الطالب في التسجيل السريع.
+const QUICK_TEAM_LABEL = "⚡ نقاط للحلقة";
 
 // ── بونص الحضور الكامل ────────────────────────────────────────────────────
 // القيمة الفعلية يضيفها السيرفر (FULL_ATTENDANCE_BONUS في server.ts)؛ هذه للعرض فقط.

@@ -210,23 +210,8 @@ body.display-page ::selection {
   align-items: center;
   pointer-events: none;
 }
-.rb-buoy-body {
-  animation: rb-bob 3.6s ease-in-out infinite;
-  transform-origin: 50% 85%;
-}
-@keyframes rb-bob {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-3px) rotate(3deg); }
-}
 .rb-buoy-lamp {
   transition: fill 600ms var(--ease-out), opacity 600ms var(--ease-out);
-}
-.rb-buoy--lit .rb-buoy-lamp-glow {
-  animation: rb-lamp 2.4s ease-in-out infinite;
-}
-@keyframes rb-lamp {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
 }
 .rb-buoy-value {
   margin-top: 2px;
@@ -269,14 +254,9 @@ body.display-page ::selection {
 .rb-ship-heading {
   transition: transform 520ms var(--ease-out);
 }
+/* السفن تبحر بثبات بلا تمايل ولا رفرفة ولا رذاذ، مطابقة لمقطع سباق البحّارة. */
 .rb-ship-bob {
-  animation: rb-ship-bob 4.4s ease-in-out infinite;
   transform-origin: 50% 80%;
-}
-@keyframes rb-ship-bob {
-  0%, 100% { transform: translateY(0) rotate(-2.2deg); }
-  30% { transform: translateY(-4px) rotate(1.4deg); }
-  65% { transform: translateY(2px) rotate(2.4deg); }
 }
 .rb-ship-scale {
   transform-origin: 53.6% 76.7%;
@@ -284,27 +264,6 @@ body.display-page ::selection {
 }
 .rb-ship--moving .rb-ship-scale {
   transform: scale(1.14);
-}
-.rb-ship--moving .rb-ship-bob {
-  animation-duration: 1.6s;
-}
-.rb-sail {
-  transform-box: fill-box;
-  transform-origin: 85% 100%;
-  animation: rb-sail 3.2s ease-in-out infinite;
-}
-@keyframes rb-sail {
-  0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(1.035) skewY(-0.6deg); }
-}
-.rb-pennant {
-  transform-box: fill-box;
-  transform-origin: 100% 50%;
-  animation: rb-pennant 0.9s ease-in-out infinite;
-}
-@keyframes rb-pennant {
-  0%, 100% { transform: skewY(0deg) scaleX(1); }
-  50% { transform: skewY(-8deg) scaleX(0.9); }
 }
 .rb-wake {
   opacity: 0;
@@ -319,15 +278,6 @@ body.display-page ::selection {
 }
 @keyframes rb-wake {
   to { stroke-dashoffset: 28; }
-}
-.rb-spray {
-  animation: rb-spray 0.9s ease-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@keyframes rb-spray {
-  0% { opacity: 0.9; transform: translate(0, 0) scale(0.6); }
-  100% { opacity: 0; transform: translate(-6px, -10px) scale(1.3); }
 }
 .rb-ship-tag {
   position: absolute;
@@ -362,12 +312,7 @@ body.display-page ::selection {
   left: 50%;
   bottom: 100%;
   transform: translate(-50%, 4px);
-  animation: rb-crown 2.2s ease-in-out infinite;
   filter: drop-shadow(0 4px 6px rgba(3, 30, 55, 0.45)) drop-shadow(0 0 10px rgba(255, 210, 92, 0.75));
-}
-@keyframes rb-crown {
-  0%, 100% { translate: 0 0; rotate: -4deg; }
-  50% { translate: 0 -6px; rotate: 4deg; }
 }
 
 /* ── Logo and controls riding on the sea ── */
@@ -378,17 +323,11 @@ body.display-page ::selection {
   z-index: 120;
   width: clamp(92px, 6.5vw, 132px);
   pointer-events: none;
-  animation:
-    rb-logo-in 1100ms var(--ease-out) both,
-    rb-logo-float 6s ease-in-out 1100ms infinite;
+  animation: rb-logo-in 1100ms var(--ease-out) both;
 }
 @keyframes rb-logo-in {
   from { opacity: 0; transform: translateY(-24px) scale(0.86); filter: blur(8px); }
   to { opacity: 1; transform: none; filter: blur(0); }
-}
-@keyframes rb-logo-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
 }
 .rb-logo-art {
   position: relative;
@@ -407,25 +346,22 @@ body.display-page ::selection {
   display: block;
   user-select: none;
 }
-/* العلم يرفرف من عند السارية */
+/* العلم والنجمة يستقران مرة واحدة عند الدخول (expo.out كما في المقطع) */
 .rb-logo-flag {
   transform-origin: 79.6% 9.2%;
-  animation: rb-logo-flag 1.8s ease-in-out infinite;
+  animation: rb-logo-flag-in 600ms cubic-bezier(0.16, 1, 0.3, 1) 550ms both;
 }
-@keyframes rb-logo-flag {
-  0%, 100% { transform: skewY(0deg) scaleX(1); }
-  30% { transform: skewY(-7deg) scaleX(0.94); }
-  65% { transform: skewY(4deg) scaleX(1.02); }
+@keyframes rb-logo-flag-in {
+  from { opacity: 0; transform: scaleX(0.2); }
+  to { opacity: 1; transform: scaleX(1); }
 }
-/* النجمة تلمع وتدور قليلاً */
 .rb-logo-star {
   transform-origin: 68.3% 5.9%;
-  animation: rb-logo-star 3.2s ease-in-out infinite;
+  animation: rb-logo-star-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 850ms both;
 }
-@keyframes rb-logo-star {
-  0%, 100% { transform: scale(0.88) rotate(0deg); filter: drop-shadow(0 0 0 rgba(255, 190, 40, 0)); }
-  45% { transform: scale(1.22) rotate(18deg); filter: drop-shadow(0 0 6px rgba(255, 190, 40, 0.95)); }
-  60% { transform: scale(1.05) rotate(10deg); filter: drop-shadow(0 0 3px rgba(255, 190, 40, 0.6)); }
+@keyframes rb-logo-star-in {
+  from { opacity: 0; transform: scale(0.2) rotate(-90deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 /* لمعة تمر على اللوحة كل فترة */
 .rb-logo-shine-mask {
@@ -704,8 +640,7 @@ body.display-page ::selection {
 
 @media (prefers-reduced-motion: reduce) {
   .rb-glints, .rb-cloud, .rb-sparkle, .rb-lagoon-ring, .rb-island img,
-  .rb-buoy-body, .rb-ship-bob, .rb-sail, .rb-pennant, .rb-crown, .rb-route-flow,
-  .rb-wake-line, .rb-spray, .rb-move-btn {
+  .rb-route-flow, .rb-wake-line, .rb-move-btn {
     animation: none !important;
   }
   .rb-logo, .rb-logo-flag, .rb-logo-star, .rb-logo-shine {
