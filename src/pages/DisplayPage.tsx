@@ -261,7 +261,6 @@ function routePathD(size: BoardSize, upTo: number): string {
 // Four intervals separate every two islands: 4 × 500 = 2000 points.
 const POINTS_PER_SQUARE = 500;
 const POSITION_EPSILON = 0.0001;
-const MOVE_STEP_INDEX = 0.15; // خمس عشر مربع لكل خطوة: حركة أدق وأكثر سلاسة
 const DEFAULT_MOVE_STEP_MS = 230;
 const MIN_MOVE_STEP_MS = 140;
 const MAX_MOVE_STEP_MS = 400;
@@ -1805,9 +1804,11 @@ export default function DisplayPage() {
       }
 
       // حركة متصلة على نفس منحنى المسار: تتسارع السفينة عند الإقلاع وتهدأ عند الوصول.
-      // المدة الكلية مبنية على إعداد السرعة نفسه (مدة كل 0.15 مربع).
-      const stepMs = shipMoveStepMsRef.current;
-      const totalMs = Math.max(900, (distance / MOVE_STEP_INDEX) * (stepMs + 30));
+      // المدة بنفس سرعة مقطع سباق البحّارة: ~0.36 ث + 0.32 ث لكل مربع (500 نقطة)،
+      // فمسافة 3 مربعات تأخذ نحو 1.3 ث. إعداد السرعة يقصّرها أو يطيلها نسبياً
+      // («متوازن» = سرعة المقطع بالضبط).
+      const speedFactor = shipMoveStepMsRef.current / DEFAULT_MOVE_STEP_MS;
+      const totalMs = Math.max(900, (360 + 320 * distance) * speedFactor);
       await new Promise<void>((resolve) => {
         const t0 = performance.now();
         const frame = (now: number) => {
@@ -2213,7 +2214,7 @@ export default function DisplayPage() {
             if (ISLAND_INDICES.includes(i)) return null;
             const p = boardPoint(pos, boardSize);
             const lit = leaderPosition >= i - POSITION_EPSILON;
-            const occupied = shipLayouts.some((sl) => Math.abs(sl.boardIndex - i) < 0.4);
+            const occupied = shipLayouts.some((sl) => Math.abs(sl.boardIndex - i) < 0.5);
             return (
               <div
                 key={`buoy-${i}`}
